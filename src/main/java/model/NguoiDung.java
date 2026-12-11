@@ -13,6 +13,10 @@ public record NguoiDung(long taiKhoanId, String ten, String vaiTro, Set<String> 
         return co(Quyen.HO_SO_XEM);
     }
 
+    public boolean coTheBaoNghi() {
+        return co(Quyen.BAO_NGHI_GUI);
+    }
+
     public List<MucMenu> menu() {
         return MucMenu.cua(this);
     }

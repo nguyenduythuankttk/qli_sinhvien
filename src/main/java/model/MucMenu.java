@@ -17,9 +17,11 @@ public record MucMenu(String ten, String url, Quyen quyen, List<MucMenu> con) {
                     muc("Học kỳ", "/hoc-ky", Quyen.DANH_MUC_QUAN_LY))),
             muc("Mở lớp", "/lop-hoc-phan", Quyen.DANH_MUC_QUAN_LY),
             muc("Học bổng", "/hoc-bong", Quyen.HOC_BONG_QUAN_LY),
+            muc("Duyệt nghỉ", "/duyet-nghi", Quyen.BAO_NGHI_DUYET),
             muc("Lịch", "/lich", Quyen.LICH_XEM),
             muc("Đăng ký", "/dang-ky", Quyen.DANG_KY_TIN_CHI),
             muc("Điểm", "/nhap-diem", Quyen.DIEM_NHAP),
+            muc("Báo nghỉ", "/bao-nghi", Quyen.BAO_NGHI_GUI),
             muc("Điểm", "/bang-diem", Quyen.DIEM_XEM),
             muc("Học bổng", "/xin-hoc-bong", Quyen.HOC_BONG_NOP_DON));
 

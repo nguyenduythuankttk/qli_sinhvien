@@ -15,7 +15,7 @@
             <c:when test="${empty ngay.buoi}"><p class="trong">Trống</p></c:when>
             <c:otherwise>
                 <div class="cuon"><table>
-                    <thead><tr><th>Lớp</th><th>Tiết</th><th>Phòng</th><th>Trạng thái</th></tr></thead>
+                    <thead><tr><th>Lớp</th><th>Tiết</th><th>Phòng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
                     <tbody>
                     <c:forEach items="${ngay.buoi}" var="buoi">
                         <tr>
@@ -26,6 +26,11 @@
                                 <c:if test="${buoi.nghi}"><span class="nhan nhan-xau">Nghỉ</span></c:if>
                                 <c:if test="${buoi.bu}"><span class="nhan nhan-tot">Học bù</span></c:if>
                                 <c:if test="${not buoi.nghi and not buoi.bu}"><span class="nhan">Lịch học</span></c:if>
+                            </td>
+                            <td class="cuoi">
+                                <c:if test="${nguoiDung.coTheBaoNghi() and buoi.cuaGiangVien and not buoi.bu and not buoi.nghi}">
+                                    <a class="nut nut-nho nut-phu" href="${goc}/bao-nghi/them?lichHocId=${buoi.lichHocId}&amp;ngay=${buoi.ngay}">Báo nghỉ</a>
+                                </c:if>
                             </td>
                         </tr>
                     </c:forEach>

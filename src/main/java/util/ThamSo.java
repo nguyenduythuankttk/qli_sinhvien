@@ -1,5 +1,7 @@
 package util;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -43,6 +45,16 @@ public final class ThamSo {
             throw new ThamSoSaiException();
         }
         return giaTri.equals(co);
+    }
+
+    public static LocalDate ngay(HttpServletRequest req, String ten, LocalDate macDinh) {
+        String giaTri = chuoi(req, ten);
+        if (giaTri.isEmpty()) return macDinh;
+        try {
+            return LocalDate.parse(giaTri);
+        } catch (DateTimeParseException e) {
+            throw new ThamSoSaiException();
+        }
     }
 
     public static int trang(HttpServletRequest req) {

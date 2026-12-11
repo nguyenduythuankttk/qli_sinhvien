@@ -2,6 +2,10 @@
 
 Kế hoạch và quy tắc chung: [KE_HOACH.md](KE_HOACH.md)
 
+[Kịch bản demo và đối chiếu kiểm thử](docs/KICH_BAN_DEMO.md)
+
+[Slide bảo vệ và demo](docs/Quan-ly-dao-tao-demo.pptx)
+
 **Cần có:** JDK 17 trở lên, Maven, Tomcat 11, XAMPP (MySQL đang bật).
 
 ## Cài đặt
@@ -22,6 +26,12 @@ Kế hoạch và quy tắc chung: [KE_HOACH.md](KE_HOACH.md)
 cp src/main/resources/db.properties.example src/main/resources/db.properties
 ```
 
+Trên Windows PowerShell:
+
+```powershell
+Copy-Item src/main/resources/db.properties.example src/main/resources/db.properties
+```
+
 **3. Build:**
 
 ```bash
@@ -38,6 +48,8 @@ mvn package
 ```
 
 **5. Mở** `http://localhost:<cổng Tomcat>/QuanLyDaoTao_JSP/`
+
+Theo cấu hình demo trong kế hoạch, Tomcat chạy trên cổng 8081. Dùng `http://localhost:8081/QuanLyDaoTao_JSP/` nếu đã đặt cổng này trong `conf/server.xml`.
 
 ## Khi làm việc
 

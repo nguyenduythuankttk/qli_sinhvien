@@ -13,22 +13,22 @@
         <strong>${trang.tinChi} / ${trang.ky.tinChiToiDa} TC</strong>
     </div>
     <p><span class="nhan ${trang.mo ? 'nhan-tot' : ''}">${trang.mo ? 'Đang mở' : 'Đã đóng'}</span></p>
-    <div class="cuon">
-        <table>
+    <div class="cuon dang-ky">
+        <table role="table">
             <thead><tr><th>Mã lớp</th><th>Học phần</th><th>Lịch</th><th>Chỗ</th><th>Thao tác</th></tr></thead>
-            <tbody>
+            <tbody role="rowgroup">
             <c:forEach items="${trang.lop}" var="lop">
-                <tr>
-                    <td><c:out value="${lop.ma}"/></td>
-                    <td><c:out value="${lop.ten}"/><br><small>${lop.tinChi} TC</small></td>
-                    <td>
+                <tr role="row">
+                    <td role="cell" class="dk-ma"><c:out value="${lop.ma}"/></td>
+                    <td role="cell" class="dk-mon"><c:out value="${lop.ten}"/><br><small>${lop.tinChi} TC</small></td>
+                    <td role="cell" class="dk-lich">
                         <c:forEach items="${trang.lich[lop.lopHocPhanId]}" var="lich">
                             <span class="so">${lich.thu eq 8 ? 'CN' : 'T'}<c:if test="${lich.thu ne 8}">${lich.thu}</c:if>
                                 · tiết ${lich.tiet.batDau}–${lich.tiet.ketThuc} · <c:out value="${lich.phong}"/></span><br>
                         </c:forEach>
                     </td>
-                    <td>${lop.conCho}</td>
-                    <td class="cuoi">
+                    <td role="cell" class="dk-cho">${lop.conCho}<span class="dk-don-vi"> chỗ</span></td>
+                    <td role="cell" class="cuoi dk-chon">
                         <c:choose>
                             <c:when test="${not empty lop.dangKyId}">
                                 <span class="nhan nhan-tot">Đã chọn</span>

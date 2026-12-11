@@ -127,6 +127,7 @@ small { color: #4A5B75; font-size: 16px; }
 .gpa { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 14px; font-size: 20px; }
 .gpa strong { color: var(--xanh-dam); font-size: 26px; }
 .phan-trang { display: flex; flex-wrap: wrap; gap: 8px; }
+.dk-don-vi { display: none; }
 
 @media (max-width: 640px) {
     h1 { font-size: 28px; }
@@ -139,6 +140,24 @@ small { color: #4A5B75; font-size: 16px; }
     .ten-trang { margin-right: 0; font-size: 24px; }
     .menu > a, .tha-xuong > summary { padding: 0 10px; font-size: 18px; }
     .menu { order: 3; width: 100%; }
+    .nguoi-dung > summary { padding: 0 6px; font-size: 16px; }
+    .dang-ky thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .dang-ky table, .dang-ky tbody { display: block; }
+    .dang-ky tr {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+        gap: 4px 12px; padding: 12px 14px;
+    }
+    .dang-ky tr:first-child { border-top: 0; }
+    .dang-ky td { padding: 0; }
+    .dk-ma { grid-area: 1 / 1; color: var(--xanh-dam); font-weight: 700; }
+    .dk-mon { grid-area: 2 / 1 / 2 / 3; }
+    .dk-lich { grid-area: 3 / 1; }
+    .dk-lich .so { white-space: normal; }
+    .dk-cho { grid-area: 1 / 2; text-align: right; }
+    .dk-don-vi { display: inline; }
+    .dang-ky .dk-chon { position: static; grid-area: 3 / 2; box-shadow: none; }
+    .dk-chon .nut { min-height: 48px; }
+    .dk-chon .nhan { display: block; margin-bottom: 4px; text-align: center; }
     .ho-so { grid-template-columns: 1fr; gap: 2px; }
     .ho-so dd { margin-bottom: 12px; }
 }

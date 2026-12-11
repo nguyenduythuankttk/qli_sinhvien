@@ -40,9 +40,13 @@ public class TaiKhoanDao {
     }
 
     public Optional<NguoiDung> nguoiDung(Connection conn, long taiKhoanId, Set<String> quyen) throws SQLException {
-        return Sql.mot(conn, "SELECT COALESCE(sv.ho_ten, gv.ho_ten, tk.ten_dang_nhap) AS ten, v.ten AS vai_tro "
+        return Sql.mot(conn, """
+                SELECT COALESCE(sv.ho_ten, gv.ho_ten, tk.ten_dang_nhap) AS ten, v.ten AS vai_tro,
+                    (SELECT COUNT(*) FROM thong_bao_nhan n WHERE n.tai_khoan_id = tk.id AND n.doc_luc IS NULL) AS chua_doc
+                """
                         + BANG + "WHERE tk.id = ? AND tk.trang_thai = 'HOAT_DONG'",
-                rs -> new NguoiDung(taiKhoanId, rs.getString("ten"), rs.getString("vai_tro"), quyen), taiKhoanId);
+                rs -> new NguoiDung(taiKhoanId, rs.getString("ten"), rs.getString("vai_tro"), quyen,
+                        rs.getLong("chua_doc")), taiKhoanId);
     }
 
     public int doiMatKhau(Connection conn, long taiKhoanId, String hash) throws SQLException {

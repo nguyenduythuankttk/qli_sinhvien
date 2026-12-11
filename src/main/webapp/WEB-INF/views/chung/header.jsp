@@ -30,6 +30,10 @@
                     </c:choose>
                 </c:forEach>
             </nav>
+            <a class="thong-bao-menu" href="${goc}/thong-bao" ${gocTrang eq '/thong-bao' ? 'aria-current="page"' : ''}>
+                <span aria-hidden="true">🔔</span><span class="an">Thông báo</span>
+                <c:if test="${nguoiDung.thongBaoChuaDoc gt 0}"><span class="dem">${nguoiDung.thongBaoChuaDoc}<span class="an"> chưa đọc</span></span></c:if>
+            </a>
             <details class="tha-xuong nguoi-dung">
                 <summary><c:out value="${nguoiDung.ten}"/></summary>
                 <div>
@@ -52,4 +56,7 @@
         <c:when test="${param.tb eq 'xoa'}"><p class="bao bao-tot" role="status">Đã xoá</p></c:when>
         <c:when test="${param.tb eq 'nop'}"><p class="bao bao-tot" role="status">Đã nộp</p></c:when>
         <c:when test="${param.tb eq 'chot'}"><p class="bao bao-tot" role="status">Đã chốt</p></c:when>
+        <c:when test="${param.tb eq 'duyet'}"><p class="bao bao-tot" role="status">Đã duyệt</p></c:when>
+        <c:when test="${param.tb eq 'tu-choi'}"><p class="bao bao-tot" role="status">Đã từ chối</p></c:when>
+        <c:when test="${param.tb eq 'huy'}"><p class="bao bao-tot" role="status">Đã huỷ</p></c:when>
     </c:choose>

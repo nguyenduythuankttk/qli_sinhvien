@@ -113,8 +113,8 @@ class QuanLyTaiKhoanIT extends CsdlThu {
         phanQuyen.capNhat(ADMIN, 4, Set.of(7L, 12L));
 
         assertEquals("7,12", quyenCua(4));
-        assertEquals("7,8,9", quyenCua(3));
-        assertEquals("1,2", quyenCua(1));
+        assertEquals("7,8,9,15,17", quyenCua(3));
+        assertEquals("1,2,14", quyenCua(1));
     }
 
     @Test
@@ -127,7 +127,7 @@ class QuanLyTaiKhoanIT extends CsdlThu {
     @Test
     void adminLuonGiuQuyenPhanQuyen() {
         assertEquals("Admin phải giữ quyền này", loi(() -> phanQuyen.capNhat(ADMIN, 1, Set.of(1L))));
-        assertEquals("1,2", quyenCua(1));
+        assertEquals("1,2,14", quyenCua(1));
     }
 
     @Test

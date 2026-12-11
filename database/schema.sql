@@ -238,3 +238,35 @@ CREATE TABLE thong_bao_nhan (
     FOREIGN KEY (thong_bao_id) REFERENCES thong_bao (id),
     FOREIGN KEY (tai_khoan_id) REFERENCES tai_khoan (id)
 ) ENGINE=InnoDB;
+
+CREATE TABLE buoi_diem_danh (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    lop_hoc_phan_id BIGINT NOT NULL,
+    ngay DATE NOT NULL,
+    tiet_bat_dau INT NOT NULL,
+    tiet_ket_thuc INT NOT NULL,
+    UNIQUE (lop_hoc_phan_id, ngay, tiet_bat_dau),
+    CHECK (tiet_bat_dau BETWEEN 1 AND tiet_ket_thuc AND tiet_ket_thuc <= 12),
+    FOREIGN KEY (lop_hoc_phan_id) REFERENCES lop_hoc_phan(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE diem_danh (
+    buoi_diem_danh_id BIGINT NOT NULL,
+    dang_ky_id BIGINT NOT NULL,
+    trang_thai ENUM('CO_MAT','VANG','CO_PHEP') NOT NULL,
+    PRIMARY KEY (buoi_diem_danh_id, dang_ky_id),
+    FOREIGN KEY (buoi_diem_danh_id) REFERENCES buoi_diem_danh(id),
+    FOREIGN KEY (dang_ky_id) REFERENCES dang_ky(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE lich_thi (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    lop_hoc_phan_id BIGINT NOT NULL UNIQUE,
+    phong_id BIGINT NOT NULL,
+    ngay_thi DATE NOT NULL,
+    tiet_bat_dau INT NOT NULL,
+    tiet_ket_thuc INT NOT NULL,
+    CHECK (tiet_bat_dau BETWEEN 1 AND tiet_ket_thuc AND tiet_ket_thuc <= 12),
+    FOREIGN KEY (lop_hoc_phan_id) REFERENCES lop_hoc_phan(id),
+    FOREIGN KEY (phong_id) REFERENCES phong_hoc(id)
+) ENGINE=InnoDB;

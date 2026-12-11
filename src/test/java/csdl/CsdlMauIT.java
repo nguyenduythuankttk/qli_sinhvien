@@ -25,20 +25,20 @@ class CsdlMauIT extends CsdlThu {
     private static final String DIEM_TONG = "ROUND(d.diem_qt * 0.4 + d.diem_thi * 0.6, 1)";
 
     private static final Map<String, Set<String>> QUYEN_THEO_KE_HOACH = Map.of(
-            "ADMIN", Set.of("TAI_KHOAN_QUAN_LY", "PHAN_QUYEN_QUAN_LY"),
-            "DAO_TAO", Set.of("SINH_VIEN_QUAN_LY", "DANH_MUC_QUAN_LY", "HOC_BONG_QUAN_LY", "BAO_NGHI_DUYET"),
-            "GIANG_VIEN", Set.of("LICH_XEM", "DIEM_NHAP", "BAO_NGHI_GUI"),
-            "SINH_VIEN", Set.of("LICH_XEM", "HO_SO_XEM", "DANG_KY_TIN_CHI", "DIEM_XEM", "HOC_BONG_NOP_DON"));
+            "ADMIN", Set.of("TAI_KHOAN_QUAN_LY", "PHAN_QUYEN_QUAN_LY", "NHAT_KY_XEM"),
+            "DAO_TAO", Set.of("SINH_VIEN_QUAN_LY", "DANH_MUC_QUAN_LY", "HOC_BONG_QUAN_LY", "BAO_NGHI_DUYET", "LICH_THI_QUAN_LY", "THONG_KE_XEM"),
+            "GIANG_VIEN", Set.of("LICH_XEM", "DIEM_NHAP", "BAO_NGHI_GUI", "DIEM_DANH", "LICH_THI_XEM"),
+            "SINH_VIEN", Set.of("LICH_XEM", "HO_SO_XEM", "DANG_KY_TIN_CHI", "DIEM_XEM", "HOC_BONG_NOP_DON", "LICH_THI_XEM"));
 
     @Test
-    void duHaiMuoiHaiBang() {
-        assertEquals("22", giaTri("SELECT COUNT(*) FROM information_schema.tables "
+    void duHaiMuoiLamBang() {
+        assertEquals("25", giaTri("SELECT COUNT(*) FROM information_schema.tables "
                 + "WHERE table_schema = DATABASE()"));
     }
 
     @Test
     void quyenCuaTungVaiTroDungKeHoach() {
-        assertEquals("13", giaTri("SELECT COUNT(*) FROM quyen"));
+        assertEquals("18", giaTri("SELECT COUNT(*) FROM quyen"));
         QUYEN_THEO_KE_HOACH.forEach((vaiTro, quyen) -> assertEquals(new TreeSet<>(quyen), cot(
                 "SELECT q.ma FROM vai_tro_quyen vq JOIN quyen q ON q.id = vq.quyen_id "
                 + "JOIN vai_tro v ON v.id = vq.vai_tro_id WHERE v.ma = '" + vaiTro + "'"), vaiTro));

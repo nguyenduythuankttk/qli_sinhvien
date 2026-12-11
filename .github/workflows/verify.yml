@@ -1,0 +1,29 @@
+name: Kiểm thử
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+          MYSQL_ROOT_HOST: '%'
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Cấu hình CSDL kiểm thử
+        run: |
+          sed -e 's/localhost/127.0.0.1/' -e 's/characterEncoding=UTF-8/characterEncoding=UTF-8\&allowPublicKeyRetrieval=true/' -e 's/^db.password=.*/db.password=ci-only/' \
+            src/main/resources/db.properties.example > src/main/resources/db.properties
+      - run: mvn --batch-mode --no-transfer-progress verify

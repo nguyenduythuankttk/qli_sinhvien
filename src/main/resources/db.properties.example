@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/quanly_daotao?characterEncoding=UTF-8
+db.user=root
+db.password=

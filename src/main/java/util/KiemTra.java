@@ -3,6 +3,7 @@ package util;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 
 public final class KiemTra {
@@ -34,6 +35,14 @@ public final class KiemTra {
     public static LocalDate ngay(String giaTri, String ten) {
         try {
             return LocalDate.parse(giaTri);
+        } catch (DateTimeParseException e) {
+            throw new NghiepVuException("Sai " + ten);
+        }
+    }
+
+    public static LocalDateTime ngayGio(String giaTri, String ten) {
+        try {
+            return LocalDateTime.parse(giaTri);
         } catch (DateTimeParseException e) {
             throw new NghiepVuException("Sai " + ten);
         }

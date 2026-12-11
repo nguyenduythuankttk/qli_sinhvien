@@ -1,17 +1,18 @@
 # Kế hoạch: Website hỗ trợ công tác đào tạo
 
-- **Nhóm:** 2 người, gọi là **A** và **B** (thay bằng tên thật)
+- **Nhóm:** 3 người, gọi là **A**, **B** và **C** (thay bằng tên thật)
 - **Thời gian:** 4 tuần, 14/12/2026 đến 10/01/2027
-- **Khối lượng:** 69 giờ mỗi người, khoảng 17 giờ/tuần
+- **Khối lượng:** 69 giờ mỗi người
+- **Hiện tại (11/12/2026):** phần của A và B đã gộp vào `main`, chỉ còn báo cáo. Bốn tuần tới dành cho phần của C.
 
 ## 1. Phạm vi
 
 | Vai trò | Làm được gì |
 |---|---|
-| **Admin** | Quản lý tài khoản, gán quyền cho vai trò |
-| **Đào tạo** | Quản lý sinh viên, danh mục, lớp học phần, học bổng, duyệt nghỉ và dạy bù |
-| **Giảng viên** | Xem lịch dạy, nhập điểm, báo nghỉ, đề xuất dạy bù |
-| **Sinh viên** | Xem lịch, đăng ký tín chỉ, xem điểm, nộp đơn học bổng, nhận thông báo |
+| **Admin** | Quản lý tài khoản, gán quyền cho vai trò, xem nhật ký |
+| **Đào tạo** | Quản lý sinh viên, danh mục, lớp học phần, học bổng, lịch thi, duyệt nghỉ và dạy bù, xem thống kê |
+| **Giảng viên** | Xem lịch dạy và lịch thi, điểm danh, nhập điểm, báo nghỉ, đề xuất dạy bù |
+| **Sinh viên** | Xem lịch học, lịch thi và số tiết vắng, đăng ký tín chỉ, xem điểm, nộp đơn học bổng, nhận thông báo |
 
 **Không làm trong đợt này:** học phí, tự động xếp thời khoá biểu, gửi email, nhập/xuất Excel.
 
@@ -132,6 +133,11 @@ Quyền lưu trong CSDL: `tai_khoan` → `vai_tro` → `vai_tro_quyen` → `quye
 | `DANG_KY_TIN_CHI` | `/dang-ky/*` | | | | ✔ |
 | `DIEM_XEM` | `/bang-diem/*` | | | | ✔ |
 | `HOC_BONG_NOP_DON` | `/xin-hoc-bong/*` | | | | ✔ |
+| `NHAT_KY_XEM` (C) | `/nhat-ky/*` | ✔ | | | |
+| `DIEM_DANH` (C) | `/diem-danh/*` | | | ✔ | |
+| `LICH_THI_QUAN_LY` (C) | `/lich-thi/*` | | ✔ | | |
+| `LICH_THI_XEM` (C) | `/xem-lich-thi/*` | | | ✔ | ✔ |
+| `THONG_KE_XEM` (C) | `/thong-ke/*` | | ✔ | | |
 
 - **Không cần đăng nhập:** `/dang-nhap`, `/css/*`.
 - **Chỉ cần đăng nhập:** `/trang-chu`, `/thong-bao/*`, `/doi-mat-khau`, `/dang-xuat`.
@@ -182,6 +188,16 @@ Bảng nào có cột `id` thì đó là khoá chính tự tăng kiểu `BIGINT`
 | `day_bu` | id, bao_nghi_id, phong_id, ngay_bu, tiet_bat_dau, tiet_ket_thuc, trang_thai, nguoi_duyet_id | `bao_nghi_id` duy nhất |
 | `thong_bao` | id, tieu_de, noi_dung, lien_ket, tao_luc | |
 | `thong_bao_nhan` | thong_bao_id, tai_khoan_id, doc_luc | khoá chính gồm 2 cột đầu |
+
+**Người C phụ trách (3 bảng mới)**
+
+| Bảng | Cột chính | Ràng buộc |
+|---|---|---|
+| `buoi_diem_danh` | id, lop_hoc_phan_id, ngay, tiet_bat_dau, tiet_ket_thuc | (`lop_hoc_phan_id`, `ngay`, `tiet_bat_dau`) duy nhất |
+| `diem_danh` | buoi_diem_danh_id, dang_ky_id, trang_thai (`CO_MAT`, `VANG`, `CO_PHEP`) | khoá chính gồm 2 cột đầu |
+| `lich_thi` | id, lop_hoc_phan_id, phong_id, ngay_thi, tiet_bat_dau, tiet_ket_thuc | `lop_hoc_phan_id` duy nhất |
+
+C thêm bảng và 5 quyền mới vào `schema.sql`, `seed.sql`, `Quyen.java`, rồi sửa `CsdlMauIT` thành 25 bảng, 18 quyền. Gộp xong, cả nhóm xoá CSDL cũ và nạp lại.
 
 ## 7. Nghiệp vụ chính
 
@@ -237,6 +253,24 @@ Dạy bù:   CHO_DUYET → DA_DUYET | TU_CHOI
 - Mỗi buổi nghỉ có tối đa một buổi bù. Đơn bị từ chối hoặc đã huỷ thì sửa và gửi lại chính đơn đó.
 - Buổi bù trùng phòng hoặc trùng giảng viên thì chặn. Trùng lịch sinh viên thì hiện số người bị trùng để Đào tạo quyết định.
 
+**Điểm danh.**
+
+- Giảng viên chỉ điểm danh lớp của mình, cho buổi hôm nay hoặc đã qua. Buổi đã duyệt nghỉ thì không điểm danh, buổi bù đã duyệt thì có.
+- Mặc định cả lớp có mặt, giảng viên chỉ bấm người vắng. Lớp đã chốt điểm thì không sửa được nữa.
+- Tỉ lệ vắng = số tiết vắng không phép / tổng số tiết theo lịch của cả học kỳ. **Trên 20%** thì hiện nhãn `Cấm thi`.
+- Nhãn chỉ để cảnh báo. Hệ thống không tự sửa điểm.
+
+**Lịch thi.** Mỗi lớp học phần có một buổi thi. Kiểm tra lần lượt:
+
+1. Ngày thi ở tương lai và sau ngày bắt đầu học kỳ
+2. Phòng đủ chỗ cho số sinh viên đã đăng ký
+3. Phòng và giảng viên không trùng buổi học, buổi bù hay buổi thi khác
+4. Không có sinh viên nào phải thi hai môn cùng giờ
+
+Lưu xong thì sinh viên và giảng viên của lớp nhận thông báo. Ngược lại, xếp lịch học hay buổi bù cũng phải tránh buổi thi, nên C thêm `lich_thi` vào các hàm kiểm tra trùng trong `LichHocDao`.
+
+**Thống kê.** Xem theo từng học kỳ. Tỉ lệ đạt chỉ tính lớp đã chốt điểm. Đạt hay không đạt phải gọi `QuyDoiDiem`, không viết lại mốc điểm trong SQL.
+
 **Tránh ghi đè khi nhiều người thao tác cùng lúc.** `Db.giaoDich` dùng mức `READ COMMITTED`. Trước khi đếm, khoá dòng cha bằng `SELECT ... FOR UPDATE`:
 
 | Thao tác | Khoá theo thứ tự |
@@ -244,6 +278,8 @@ Dạy bù:   CHO_DUYET → DA_DUYET | TU_CHOI
 | Đăng ký tín chỉ | `sinh_vien` → `lop_hoc_phan` |
 | Duyệt học bổng | `hoc_bong` |
 | Duyệt dạy bù | `giang_vien` → `phong_hoc` |
+| Lưu điểm danh | `lop_hoc_phan` |
+| Xếp lịch thi | `hoc_ky` → `giang_vien` → `phong_hoc` |
 
 ## 8. Giao diện
 
@@ -280,16 +316,20 @@ Dạy bù:   CHO_DUYET → DA_DUYET | TU_CHOI
 
 | Vai trò | Menu |
 |---|---|
-| Admin | Tài khoản · Phân quyền |
-| Đào tạo | Sinh viên · Danh mục · Mở lớp · Học bổng · Duyệt nghỉ |
-| Giảng viên | Lịch · Điểm · Báo nghỉ |
-| Sinh viên | Lịch · Đăng ký · Điểm · Học bổng |
+| Admin | Tài khoản · Phân quyền · Nhật ký |
+| Đào tạo | Sinh viên · Danh mục · Lớp học · Học bổng · Thống kê |
+| Giảng viên | Lịch · Điểm · Báo nghỉ · Điểm danh · Lịch thi |
+| Sinh viên | Lịch · Đăng ký · Điểm · Học bổng · Lịch thi |
 
-`Danh mục` là menu thả xuống: Khoa, Lớp, Giảng viên, Học phần, Phòng, Học kỳ. `Mở lớp` dẫn tới `/lop-hoc-phan`. Sinh viên bấm vào tên mình để mở hồ sơ.
+`Danh mục` là menu thả xuống: Khoa, Lớp, Giảng viên, Học phần, Phòng, Học kỳ. Sinh viên bấm vào tên mình để mở hồ sơ.
+
+`Lớp học` cũng là menu thả xuống: Mở lớp, Lịch thi, Duyệt nghỉ. Ba mục này thuộc ba quyền khác nhau, mà `MucMenu.cua` hiện chỉ lọc mục cha, nên C phải sửa để lọc cả mục con.
+
+Sinh viên xem số tiết vắng ngay trên trang Lịch thi, gồm 5 cột: Học phần, Ngày, Tiết, Phòng, Vắng.
 
 ## 9. Phân công
 
-Chia theo **chức năng trọn vẹn**: mỗi người tự làm từ CSDL đến giao diện phần của mình. Cả hai đều nắm đủ JSP, Servlet, SQL khi bảo vệ và ít phải chờ nhau.
+Chia theo **chức năng trọn vẹn**: mỗi người tự làm từ CSDL đến giao diện phần của mình. Cả ba đều nắm đủ JSP, Servlet, SQL khi bảo vệ và ít phải chờ nhau.
 
 ### Người A: Phân quyền, sinh viên, điểm, học bổng
 
@@ -302,60 +342,75 @@ Chia theo **chức năng trọn vẹn**: mỗi người tự làm từ CSDL đ�
 | A5 ✔ | Quản lý sinh viên, hồ sơ cá nhân | 8 | Đào tạo quản lý hết; SV chỉ xem hồ sơ mình |
 | A6 ✔ | Nhập điểm, chốt điểm, quy đổi điểm chữ và thang 4, bảng điểm | 8 | GV chỉ nhập lớp mình; SV thấy đúng điểm chữ và 2 loại GPA |
 | A7 ✔ | Học bổng: tạo, nộp đơn, xếp hạng, duyệt | 14 | Không duyệt vượt số suất |
-| A8 | Kiểm thử chéo phần của B, báo cáo | 7 | Xong danh sách mục 12 |
+| A8 | Kiểm thử chéo phần của B (đã có test), báo cáo | 7 | Nộp được báo cáo |
 | | **Tổng** | **69** | |
 
 ### Người B: Giao diện, đăng ký tín chỉ, báo nghỉ, dạy bù
 
 | Mã | Việc | Giờ | Hoàn thành khi |
 |---|---|:-:|---|
-| B1 | Giao diện chung: header, footer, `style.css`, bảng, form, nhãn, trang chủ, trang lỗi | 8 | Đúng mục 8, xem tốt trên điện thoại |
-| B2 | Học phần, phòng học, học kỳ | 8 | Thêm, sửa, tìm đủ 3 danh mục |
-| B3 | Lớp học phần, xếp lịch, trang lịch tuần | 10 | Không xếp trùng phòng, trùng giảng viên |
-| B4 | Đăng ký và huỷ tín chỉ | 12 | Đủ 7 điều kiện; 2 người tranh 1 chỗ chỉ 1 người được |
-| B5 | Thông báo: gửi, đếm chưa đọc, đánh dấu đã đọc | 6 | A gọi được để báo kết quả học bổng |
-| B6 | Báo nghỉ, dạy bù, duyệt, hiện trên lịch tuần | 16 | Duyệt xong, SV của lớp thấy thông báo và lịch mới |
-| B7 | Kiểm thử chéo phần của A, hướng dẫn cài đặt, slide, kịch bản demo | 9 | Xong danh sách mục 12 |
+| B1 ✔ | Giao diện chung: header, footer, `style.css`, bảng, form, nhãn, trang chủ, trang lỗi | 8 | Đúng mục 8, xem tốt trên điện thoại |
+| B2 ✔ | Học phần, phòng học, học kỳ | 8 | Thêm, sửa, tìm đủ 3 danh mục |
+| B3 ✔ | Lớp học phần, xếp lịch, trang lịch tuần | 10 | Không xếp trùng phòng, trùng giảng viên |
+| B4 ✔ | Đăng ký và huỷ tín chỉ | 12 | Đủ 7 điều kiện; 2 người tranh 1 chỗ chỉ 1 người được |
+| B5 ✔ | Thông báo: gửi, đếm chưa đọc, đánh dấu đã đọc | 6 | A gọi được để báo kết quả học bổng |
+| B6 ✔ | Báo nghỉ, dạy bù, duyệt, hiện trên lịch tuần | 16 | Duyệt xong, SV của lớp thấy thông báo và lịch mới |
+| B7 ✔ | Kiểm thử chéo phần của A, hướng dẫn cài đặt, slide, kịch bản demo | 9 | Xong danh sách mục 12 |
 | | **Tổng** | **69** | |
 
-### Phần dùng chung giữa hai người
+### Người C: Điểm danh, lịch thi, thống kê, nhật ký
+
+Xếp theo thứ tự làm. C1 và C2 giúp C làm quen code trước khi viết chức năng mới.
+
+| Mã | Việc | Giờ | Hoàn thành khi |
+|---|---|:-:|---|
+| C1 | GitHub Actions: mỗi PR tự chạy `mvn verify` với MySQL 8 | 3 | PR có dấu ✔ xanh; test hỏng thì báo đỏ |
+| C2 | Viết test cho 7 service của B chưa có test riêng: báo nghỉ, học kỳ, học phần, lịch tuần, lớp học phần, phòng, thông báo | 9 | Mỗi service có file `*IT`; lỗi tìm được đã sửa |
+| C3 | Trang nhật ký cho Admin: lọc theo tài khoản và ngày, phân trang, chỉ xem | 6 | Đào tạo sửa sinh viên xong, Admin thấy ngay dòng mới |
+| C4 | Điểm danh, tỉ lệ vắng, nhãn cấm thi | 16 | GV chỉ điểm danh lớp mình; vắng quá 20% thì hiện `Cấm thi` |
+| C5 | Lịch thi: xếp, chặn trùng, thông báo, trang xem cho GV và SV | 16 | Không trùng phòng, không SV nào thi 2 môn cùng giờ |
+| C6 | Thống kê cho Đào tạo: số sinh viên, số lớp, tỉ lệ đạt từng học phần | 10 | Số liệu khớp khi tính tay trên dữ liệu mẫu |
+| C7 | Cập nhật README, slide, kịch bản demo cho phần mới; chạy thử toàn bộ như người dùng | 9 | Demo trọn 4 vai trò không lỗi |
+| | **Tổng** | **69** | |
+
+**C bắt đầu từ đâu:** làm theo README để chạy dự án, đọc mục 4 và mục 5, rồi xem `KhoaServlet` → `KhoaService` → `KhoaDao` → `views/khoa/` để nắm một chức năng trọn vẹn.
+
+### Phần dùng chung giữa ba người
 
 Chốt tên hàm trong ngày đầu, sau đó không tự ý đổi.
 
-**A đã làm sẵn bản đầu cho B**, vì A3 đến A7 cần dùng. B tiếp quản và hoàn thiện:
-
-- B1: `views/chung/*`, `css/style.css`.
-- B5: `ThongBaoService.gui` và `ThongBaoDao`. Chưa có trang xem thông báo và số chưa đọc.
-- Menu nằm trong `model/MucMenu.java`. B làm xong trang nào thì thêm một dòng ở đó, đường dẫn và quyền đã khai báo sẵn trong `model/Quyen.java`.
-- Trang mới làm theo mẫu `KhoaServlet`, `LuuKhoaServlet` và `views/khoa/`.
+**Thêm một trang mới:** khai báo đường dẫn và quyền trong `model/Quyen.java`, thêm một dòng vào `model/MucMenu.java`, rồi làm theo mẫu `KhoaServlet`, `LuuKhoaServlet` và `views/khoa/`.
 
 | Người làm | Hàm | Người dùng |
 |---|---|---|
-| A | `Db.doc`, `Db.giaoDich`, `Db.giaoDichTraVe` | B |
-| A | `Phien.taiKhoanId(req)` | B |
-| A | `ThamSo.id(req, tenThamSo)` | B |
-| A | `PhanQuyen.yeuCau(conn, taiKhoanId, quyen)` | B |
+| A | `Db.doc`, `Db.giaoDich`, `Db.giaoDichTraVe` | B, C |
+| A | `Phien.taiKhoanId(req)` | B, C |
+| A | `ThamSo.id(req, tenThamSo)` | B, C |
+| A | `PhanQuyen.yeuCau(conn, taiKhoanId, quyen)` | B, C |
 | A | `SinhVienDao.timIdTheoTaiKhoan(conn, taiKhoanId)` | B |
 | A | `GiangVienDao.timIdTheoTaiKhoan(conn, taiKhoanId)` | B |
 | A | `DiemDao.daDat(conn, sinhVienId, hocPhanId)` | B |
-| B | `chung/header.jsp`, `chung/footer.jsp`, `style.css` | A |
-| B | `ThongBaoService.gui(conn, Set<Long> taiKhoanIds, tieuDe, noiDung, lienKet)` | A |
+| A | `QuyDoiDiem` | C |
+| B | `chung/header.jsp`, `chung/footer.jsp`, `style.css` | A, C |
+| B | `ThongBaoService.gui(conn, Set<Long> taiKhoanIds, tieuDe, noiDung, lienKet)` | A, C |
+| B | `BaoNghiDao.sinhVienCuaLop(conn, lopHocPhanId)` | C |
+| B | `LichHocDao.khoaTaiNguyen(...)`, `LichHocDao.trungTaiNguyenNgay(...)` | C |
+| B | `HocKyDao.khoa(conn, hocKyId)` | C |
 
 ## 10. Tiến độ
 
-| Tuần | Người A | Người B | Mốc cuối tuần |
-|---|---|---|---|
-| **1** (14/12 – 20/12) | A1, A2 | B1, B2 | 4 vai trò đăng nhập, thấy đúng menu |
-| **2** (21/12 – 27/12) | A3, A4, A5 | B3, B4 | SV đăng ký được tín chỉ |
-| **3** (28/12 – 03/01) | A6, A7 | B5, B6 | Học bổng và dạy bù chạy trọn luồng |
-| **4** (04/01 – 10/01) | A8 | B7 | Hết lỗi nặng, sẵn sàng demo |
+| Tuần | Người C | Người A | Người B | Mốc cuối tuần |
+|---|---|---|---|---|
+| **1** (14/12 – 20/12) | C1, C2, C3 | Xem lại C1, C3 | Xem lại C2 | PR tự chạy test; Admin xem được nhật ký |
+| **2** (21/12 – 27/12) | C4 | Xem lại C4, viết báo cáo | Góp phần B vào báo cáo | GV điểm danh, SV thấy số tiết vắng |
+| **3** (28/12 – 03/01) | C5 | Viết báo cáo | Xem lại C5 | Xếp được lịch thi không trùng |
+| **4** (04/01 – 10/01) | C6, C7 | Xem lại C6, nộp báo cáo | Duyệt lại slide và demo | Hết lỗi nặng, sẵn sàng demo |
 
 **Để không phải chờ nhau:**
 
-- A hoàn thành A1 trước hết ngày 15/12. Trong lúc đó B làm B1, chỉ cần HTML và CSS.
-- `seed.sql` có sẵn sinh viên, lớp học phần, đăng ký và điểm, nên A làm học bổng được cả khi B4 chưa xong.
-- B làm B5 trước B6, vì cả B6 và A7 đều gửi thông báo.
-- Trong lúc chờ A6, `DiemDao.daDat` được A viết sớm ở tuần 2 để B hoàn thành B4.
+- C đưa 3 bảng mới và 5 quyền mới vào một PR riêng trong tuần 1, trước khi làm C3, để cả nhóm chỉ nạp lại CSDL một lần.
+- C4 đến C6 dùng hàm có sẵn của A và B, không phải chờ ai viết thêm.
+- Lỗi C tìm thấy ở C2 thì người viết phần đó sửa. Lỗi nhỏ thì C sửa luôn, người viết xem lại.
 
 ## 11. Quy ước làm việc
 
@@ -369,16 +424,16 @@ Chốt tên hàm trong ngày đầu, sau đó không tự ý đổi.
 
 **Git**
 
-- Nhánh `main` luôn chạy được. Mỗi việc một nhánh: `a5-sinh-vien`, `b4-dang-ky`.
-- Người kia xem lại trước khi gộp, kiểm tra trước hết mục 4 và mục 5.
-- Chỉ A sửa `schema.sql`, `pom.xml`, filter. Chỉ B sửa `style.css`, header, footer. Cần đổi thì nhắn người phụ trách.
+- Nhánh `main` luôn chạy được. Mỗi việc một nhánh: `c3-nhat-ky`, `c4-diem-danh`.
+- Ít nhất một người khác xem lại trước khi gộp, kiểm tra trước hết mục 4 và mục 5.
+- A phụ trách `schema.sql`, `seed.sql`, `pom.xml`, filter. B phụ trách `style.css`, header, footer. C được sửa khi cần, nhưng PR đó phải do người phụ trách duyệt.
 - Họp 15 phút vào thứ Hai và thứ Năm.
 
 ## 12. Kiểm thử
 
-**Unit test (JUnit):** kiểm tra trùng lịch, quy đổi điểm (đủ các mốc 4.0, 5.5, 7.0, 8.5), tính GPA, xếp hạng học bổng.
+**Unit test (JUnit):** kiểm tra trùng lịch, quy đổi điểm (đủ các mốc 4.0, 5.5, 7.0, 8.5), tính GPA, xếp hạng học bổng, tỉ lệ vắng (đúng 20% và trên 20%).
 
-**Kiểm thử chéo: A kiểm phần của B, B kiểm phần của A.**
+**Kiểm thử chéo:** tình huống 1 đến 18 đã có test tự động, đối chiếu trong [kịch bản demo](docs/KICH_BAN_DEMO.md). Phần của C, từ 19 đến 28, cũng phải có test và do người xem lại ở mục 10 kiểm.
 
 | # | Tình huống | Kết quả đúng |
 |:-:|---|---|
@@ -400,16 +455,26 @@ Chốt tên hàm trong ngày đầu, sau đó không tự ý đổi.
 | 16 | Nhập quá trình 8.0, thi 8.8 | Tổng 8.5, chữ A, thang 4 là 4 |
 | 17 | Nhập quá trình 8.0, thi 8.7 | Tổng 8.4, chữ B, thang 4 là 3 |
 | 18 | 2 đơn học bổng bằng GPA thang 4 | GPA thang 10 cao hơn xếp trước |
+| 19 | GV đổi `lopHocPhanId` để điểm danh lớp người khác | 404, không lưu gì |
+| 20 | Chèn `dangKyId` của lớp khác vào form điểm danh | 404, không lưu gì |
+| 21 | Điểm danh buổi đã duyệt nghỉ, hoặc buổi ở tương lai | Chặn |
+| 22 | SV vắng đúng 20%, rồi vắng thêm một buổi | Chưa cấm, sau đó hiện `Cấm thi` |
+| 23 | Xếp thi vào phòng đang có buổi học, buổi bù hoặc buổi thi | `Trùng lịch` |
+| 24 | Xếp 2 môn thi cùng giờ có chung sinh viên | Chặn, báo số sinh viên bị trùng |
+| 25 | Đề xuất dạy bù vào phòng đang có buổi thi | Chặn |
+| 26 | Đào tạo mở `/nhat-ky` | 403 |
+| 27 | Admin gỡ quyền duyệt nghỉ của Đào tạo | Mục Duyệt nghỉ biến mất khỏi menu Lớp học |
+| 28 | Thống kê học kỳ chưa chốt lớp nào | Bảng tỉ lệ đạt hiện `Trống`, không lỗi |
 
-**Một việc được coi là xong khi:** chạy đúng, đủ quy tắc ID, đúng giao diện mục 8, người kia đã xem lại, đã gộp vào `main`.
+**Một việc được coi là xong khi:** chạy đúng, đủ quy tắc ID, đúng giao diện mục 8, có test, đã có người xem lại, đã gộp vào `main`.
 
 ## 13. Rủi ro
 
 | Rủi ro | Cách xử lý |
 |---|---|
-| Trễ tiến độ | Bỏ theo thứ tự: điều kiện học phần trước, đếm SV trùng lịch khi bù. Không bỏ phân quyền |
-| Hai máy khác cổng, khác dữ liệu | `db.properties` riêng, dùng chung `schema.sql` và `seed.sql` |
-| Đổi cấu trúc bảng giữa chừng | Chốt CSDL trong tuần 1; đổi sau đó phải cả hai đồng ý |
+| C trễ tiến độ | Bỏ theo thứ tự: C6, rồi trang lịch thi của GV. Không bỏ C2 |
+| Các máy khác cổng, khác dữ liệu | `db.properties` riêng, dùng chung `schema.sql` và `seed.sql` |
+| Đổi cấu trúc bảng giữa chừng | C chốt 3 bảng mới trong tuần 1; đổi sau đó phải cả ba đồng ý |
 | Gộp code bị xung đột | Gộp nhánh nhỏ, ít nhất 2 lần mỗi tuần |
 
 ## 14. Đã chốt
@@ -419,4 +484,4 @@ Chốt tên hàm trong ngày đầu, sau đó không tự ý đổi.
 3. Nhập điểm thang 10, quy đổi thêm điểm chữ A, B, C, D, F và GPA thang 4.
 4. Học bổng xét theo GPA của một học kỳ, sinh viên tự nộp đơn.
 
-**Nên đối chiếu với quy chế của trường:** bảng quy đổi điểm, tỉ lệ 40/60 và cách xếp hạng học bổng ở mục 7.
+**Nên đối chiếu với quy chế của trường:** bảng quy đổi điểm, tỉ lệ 40/60, cách xếp hạng học bổng, mốc cấm thi 20% và việc vắng có phép có tính hay không, ở mục 7.

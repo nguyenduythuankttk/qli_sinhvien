@@ -7,6 +7,7 @@ import java.util.List;
 import dao.HocKyDao;
 import dao.HocPhanDao;
 import dao.LichHocDao;
+import dao.LichThiDao;
 import dao.LopHocPhanDao;
 import dao.NhatKyDao;
 import dao.PhongHocDao;
@@ -75,7 +76,8 @@ public class LopHocPhanService {
             KiemTra.dung(moi.siSoToiDa() >= siSo, "Sĩ số dưới số đã đăng ký");
             if (cu.hocKyId() != moi.hocKyId() || cu.hocPhanId() != moi.hocPhanId()
                     || cu.giangVienId() != moi.giangVienId()) {
-                KiemTra.dung(siSo == 0 && !cu.daChotDiem() && lichDao.cuaLop(conn, lopHocPhanId).isEmpty(),
+                KiemTra.dung(siSo == 0 && !cu.daChotDiem() && lichDao.cuaLop(conn, lopHocPhanId).isEmpty()
+                        && !new LichThiDao().daXep(conn, lopHocPhanId),
                         "Lớp đã có lịch hoặc sinh viên");
                 kyDao.khoa(conn, moi.hocKyId()).orElseThrow(KhongTimThayException::new);
             }

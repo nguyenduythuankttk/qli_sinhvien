@@ -23,7 +23,12 @@ INSERT INTO quyen (id, ma, ten) VALUES
     (10, 'HO_SO_XEM', 'Xem hồ sơ'),
     (11, 'DANG_KY_TIN_CHI', 'Đăng ký tín chỉ'),
     (12, 'DIEM_XEM', 'Xem điểm'),
-    (13, 'HOC_BONG_NOP_DON', 'Nộp đơn học bổng');
+    (13, 'HOC_BONG_NOP_DON', 'Nộp đơn học bổng'),
+    (14, 'NHAT_KY_XEM', 'Xem nhật ký'),
+    (15, 'DIEM_DANH', 'Điểm danh'),
+    (16, 'LICH_THI_QUAN_LY', 'Xếp lịch thi'),
+    (17, 'LICH_THI_XEM', 'Xem lịch thi'),
+    (18, 'THONG_KE_XEM', 'Xem thống kê');
 
 INSERT INTO vai_tro_quyen (vai_tro_id, quyen_id) VALUES
     (1, 1),
@@ -39,7 +44,7 @@ INSERT INTO vai_tro_quyen (vai_tro_id, quyen_id) VALUES
     (4, 10),
     (4, 11),
     (4, 12),
-    (4, 13);
+    (4, 13), (1, 14), (3, 15), (2, 16), (3, 17), (4, 17), (2, 18);
 
 -- Mật khẩu của mọi tài khoản mẫu: 123456
 SET @mk = '$2a$10$1/pUQlPMcD1lfQqKPY4sluWM6V3v9BT/4nLaBalQ8JgY4QQ.c7IIG';

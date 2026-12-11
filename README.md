@@ -51,6 +51,19 @@ mvn package
 
 Theo cấu hình demo trong kế hoạch, Tomcat chạy trên cổng 8081. Dùng `http://localhost:8081/QuanLyDaoTao_JSP/` nếu đã đặt cổng này trong `conf/server.xml`.
 
+## Chạy phần C
+
+Nếu máy đã có CSDL của phần A và B, chạy **một lần** [database/nang-cap-phan-c.sql](database/nang-cap-phan-c.sql) trên CSDL đó để giữ dữ liệu hiện tại. Nếu cài mới, hai tệp schema và seed ở bước 1 đã chứa đầy đủ phần C.
+
+| Tài khoản mẫu | Chức năng mới |
+|---|---|
+| `gv01` | Vào **Điểm danh**, chọn lớp, ngày và tiết. Đánh dấu sinh viên vắng hoặc vắng có phép rồi lưu. Xem lịch thi của các lớp mình dạy tại **Lịch thi**. |
+| `daotao` | Vào **Lớp học → Lịch thi** để xếp hoặc đổi lịch và thông báo cho lớp. Vào **Thống kê** để chọn học kỳ. |
+| `sv01` | Vào **Lịch thi** để xem ngày thi và số tiết vắng không phép trên tổng số tiết theo lịch học kỳ, kể cả lớp chưa xếp thi. |
+| `admin` | Vào **Nhật ký** để tra thao tác theo tài khoản và ngày. |
+
+Mỗi pull request chạy `mvn verify` với MySQL 8. Bộ kiểm thử khởi động Tomcat riêng và tạo lại CSDL `quanly_daotao_test`. Xem các bước đối chiếu trên giao diện trong [kịch bản demo](docs/KICH_BAN_DEMO.md).
+
 ## Khi làm việc
 
 - Sửa code hay JSP xong thì chạy `mvn package`, đợi vài giây rồi tải lại trang.

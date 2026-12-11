@@ -38,7 +38,12 @@ public class LichHocDao {
                 AND DATEDIFF(LEAST(hk.ngay_ket_thuc, ?), GREATEST(hk.ngay_bat_dau, ?))
                     >= MOD(lh.thu - (WEEKDAY(GREATEST(hk.ngay_bat_dau, ?)) + 2) + 7, 7)
                 """, lich.thu(), lich.tiet().ketThuc(), lich.tiet().batDau(), lich.phongId(), giangVienId,
-                ky.ngayKetThuc(), ky.ngayBatDau(), ky.ngayBatDau()) > 0;
+                ky.ngayKetThuc(), ky.ngayBatDau(), ky.ngayBatDau()) > 0 || Sql.dem(conn, """
+                SELECT COUNT(*) FROM lich_thi lt JOIN lop_hoc_phan lp ON lp.id=lt.lop_hoc_phan_id
+                WHERE lt.ngay_thi BETWEEN ? AND ? AND WEEKDAY(lt.ngay_thi)+2=?
+                AND lt.tiet_bat_dau<=? AND lt.tiet_ket_thuc>=? AND (lt.phong_id=? OR lp.giang_vien_id=?)
+                """, ky.ngayBatDau(), ky.ngayKetThuc(), lich.thu(), lich.tiet().ketThuc(),
+                lich.tiet().batDau(), lich.phongId(), giangVienId) > 0;
     }
 
     public boolean trungBuoiBu(Connection conn, long giangVienId, HocKy ky, LichHoc lich) throws SQLException {
@@ -66,6 +71,11 @@ public class LichHocDao {
 
     public boolean trungTaiNguyenNgay(Connection conn, long giangVienId, long phongId, LocalDate ngay,
                                      TietHoc tiet, long dayBuId) throws SQLException {
+        return trungTaiNguyenNgay(conn, giangVienId, phongId, ngay, tiet, dayBuId, 0);
+    }
+
+    public boolean trungTaiNguyenNgay(Connection conn, long giangVienId, long phongId, LocalDate ngay,
+                                      TietHoc tiet, long dayBuId, long lopThiBoQua) throws SQLException {
         return Sql.dem(conn, """
                 SELECT COUNT(*) FROM lich_hoc lh
                 JOIN lop_hoc_phan lp ON lp.id = lh.lop_hoc_phan_id JOIN hoc_ky hk ON hk.id = lp.hoc_ky_id
@@ -82,6 +92,10 @@ public class LichHocDao {
                 WHERE db.id <> ? AND db.trang_thai = 'DA_DUYET' AND db.ngay_bu = ?
                 AND db.tiet_bat_dau <= ? AND db.tiet_ket_thuc >= ?
                 AND (db.phong_id = ? OR lp.giang_vien_id = ?)
-                """, dayBuId, ngay, tiet.ketThuc(), tiet.batDau(), phongId, giangVienId) > 0;
+                """, dayBuId, ngay, tiet.ketThuc(), tiet.batDau(), phongId, giangVienId) > 0 || Sql.dem(conn, """
+                SELECT COUNT(*) FROM lich_thi lt JOIN lop_hoc_phan lp ON lp.id=lt.lop_hoc_phan_id
+                WHERE lp.id<>? AND lt.ngay_thi=? AND lt.tiet_bat_dau<=? AND lt.tiet_ket_thuc>=?
+                AND (lt.phong_id=? OR lp.giang_vien_id=?)
+                """, lopThiBoQua, ngay, tiet.ketThuc(), tiet.batDau(), phongId, giangVienId) > 0;
     }
 }

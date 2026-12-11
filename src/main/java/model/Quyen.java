@@ -16,7 +16,12 @@ public enum Quyen {
     HO_SO_XEM("/ho-so"),
     DANG_KY_TIN_CHI("/dang-ky"),
     DIEM_XEM("/bang-diem"),
-    HOC_BONG_NOP_DON("/xin-hoc-bong");
+    HOC_BONG_NOP_DON("/xin-hoc-bong"),
+    NHAT_KY_XEM("/nhat-ky"),
+    DIEM_DANH("/diem-danh"),
+    LICH_THI_QUAN_LY("/lich-thi"),
+    LICH_THI_XEM("/xem-lich-thi"),
+    THONG_KE_XEM("/thong-ke");
 
     private final Set<String> duongDan;
 

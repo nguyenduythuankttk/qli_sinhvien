@@ -10,6 +10,7 @@ import dao.DangKyDao;
 import dao.DiemDao;
 import dao.HocKyDao;
 import dao.LichHocDao;
+import dao.LichThiDao;
 import dao.LopHocPhanDao;
 import dao.NhatKyDao;
 import model.HocKy;
@@ -68,6 +69,12 @@ public class DangKyService {
             KiemTra.dung(!dao.trungLich(conn, sinhVienId, lopHocPhanId), "Trùng lịch");
             KiemTra.dung(dao.tinChiDaChon(conn, sinhVienId, dk.hocKyId()) + dk.tinChi() <= dk.toiDa(), "Quá tín chỉ");
             KiemTra.dung(lopDao.siSo(conn, lopHocPhanId) < dk.siSoToiDa(), "Hết chỗ");
+            var thiDao = new LichThiDao();
+            if (thiDao.daXep(conn, lopHocPhanId)) {
+                thiDao.khoaNguoiThi(conn, nguoiThucHienId);
+                KiemTra.dung(!thiDao.trungKhiDangKy(conn, lopHocPhanId, sinhVienId), "Trùng lịch thi");
+                KiemTra.dung(!thiDao.hetChoThi(conn, lopHocPhanId), "Phòng thi hết chỗ");
+            }
             long dangKyId = dao.them(conn, sinhVienId, lopHocPhanId);
             nhatKy.ghi(conn, nguoiThucHienId, "THEM", "dang_ky", dangKyId);
             return dangKyId;
